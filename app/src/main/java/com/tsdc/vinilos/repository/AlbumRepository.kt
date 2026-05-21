@@ -1,13 +1,21 @@
 package com.tsdc.vinilos.repository
 
+import com.tsdc.vinilos.database.AlbumDao
+import com.tsdc.vinilos.database.VinylsDatabase
+import com.tsdc.vinilos.database.toAlbum
+import com.tsdc.vinilos.database.toEntity
 import com.tsdc.vinilos.model.Album
 import com.tsdc.vinilos.model.AlbumRequest
 import com.tsdc.vinilos.model.Performer
 import com.tsdc.vinilos.model.Track
 import com.tsdc.vinilos.model.TrackRequest
 import com.tsdc.vinilos.network.NetworkModule
+import com.tsdc.vinilos.network.VinylsApiService
 
-class AlbumRepository {
+class AlbumRepository(
+    private val apiProvider: () -> VinylsApiService = { NetworkModule.api },
+    private val albumDao: AlbumDao? = VinylsDatabase.getOrNull()?.albumDao()
+) {
 
     private val fallbackAlbums = listOf(
         Album(
@@ -39,40 +47,35 @@ class AlbumRepository {
                 Track(2, "Love of My Life", "3:38"),
                 Track(3, "You're My Best Friend", "2:50")
             )
-        ),
-        Album(
-            id = 3,
-            name = "A Day at the Races",
-            cover = "https://picsum.photos/600/400?random=3",
-            releaseDate = "1976-01-01",
-            description = "Continuación del sonido clásico de Queen.",
-            genre = "Rock",
-            recordLabel = "EMI",
-            performers = listOf(Performer(2, "Queen")),
-            tracks = listOf(
-                Track(1, "Somebody to Love", "4:56"),
-                Track(2, "Tie Your Mother Down", "4:47")
-            )
         )
     )
 
     suspend fun getAlbums(): List<Album> {
         return try {
-            NetworkModule.api.getAlbums()
-        } catch (_: Exception) {
-            fallbackAlbums
+            val remote = apiProvider().getAlbums()
+            albumDao?.insertAll(remote.map { it.toEntity() })
+            remote
+        } catch (e: Exception) {
+            albumDao?.getAll()?.map { it.toAlbum() }?.takeIf { it.isNotEmpty() }
+                ?: fallbackAlbums
         }
     }
 
     suspend fun getAlbum(id: Int): Album {
-        return NetworkModule.api.getAlbum(id)
+        return try {
+            val remote = apiProvider().getAlbum(id)
+            albumDao?.insert(remote.toEntity())
+            remote
+        } catch (e: Exception) {
+            albumDao?.getById(id)?.toAlbum() ?: throw e
+        }
     }
 
     suspend fun createAlbum(req: AlbumRequest): Album {
-        return NetworkModule.api.createAlbum(req)
+        return apiProvider().createAlbum(req)
     }
 
     suspend fun addTrack(albumId: Int, req: TrackRequest): Track {
-        return NetworkModule.api.addTrack(albumId, req)
+        return apiProvider().addTrack(albumId, req)
     }
 }

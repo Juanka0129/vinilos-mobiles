@@ -2,7 +2,7 @@ plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
     id 'androidx.navigation.safeargs.kotlin'
-    id "org.sonarqube"
+    id 'kotlin-kapt'
 }
 
 android {
@@ -65,17 +65,9 @@ dependencies {
     // Lifecycle (ViewModel + LiveData)
         implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0'
         implementation 'androidx.lifecycle:lifecycle-livedata-ktx:2.7.0'
-}
 
-sonar {
-    properties {
-        property "sonar.projectKey", "vinilos-mobiles"
-        property "sonar.host.url", "http://localhost:9000"
-        property "sonar.login", "sqp_a3e521fbc3ab98ae26441b1f14c4842747d7c44e"
-        property "sonar.projectName", "vinilos-mobiles"
-        property "sonar.language", "kotlin"
-        property "sonar.sources", "src/main/java"
-        property "sonar.binaries", "build/tmp/kotlin-classes/debug"
-        property "sonar.sourceEncoding", "UTF-8"
-    }
+    // Room — cache persistente local
+    implementation 'androidx.room:room-runtime:2.6.1'
+    implementation 'androidx.room:room-ktx:2.6.1'
+    kapt 'androidx.room:room-compiler:2.6.1'
 }
