@@ -9,7 +9,7 @@ import java.util.concurrent.TimeUnit
 
 object NetworkModule {
 
-    private const val DEFAULT_BASE_URL = "https://backvynils-q6yc.onrender.com/"
+    private const val DEFAULT_BASE_URL = "https://backvynils-ps6d.onrender.com/"
 
     // Cliente HTTP singleton — se crea una sola vez en toda la vida de la app
     private val client: OkHttpClient by lazy {
