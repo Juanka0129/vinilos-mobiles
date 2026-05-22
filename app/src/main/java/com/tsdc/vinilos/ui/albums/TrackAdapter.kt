@@ -14,7 +14,7 @@ class TrackAdapter : RecyclerView.Adapter<TrackAdapter.VH>() {
         RecyclerView.ViewHolder(b.root) {
 
         fun bind(track: Track, position: Int) {
-            b.tvTrackNumber.text = "${position + 1}"
+            b.tvTrackNumber.text = "${position + 1}. "
             b.tvTrackName.text = track.name
             b.tvTrackDuration.text = track.duration
         }
