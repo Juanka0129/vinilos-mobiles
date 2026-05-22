@@ -72,7 +72,9 @@ class ArtistDetailFragment : Fragment() {
 
         viewModel.isLoading.observe(viewLifecycleOwner) { loading ->
             b.progressBar.isVisible = loading
-            b.scrollView.isVisible = !loading
+            // No mostrar el scroll si hay error activo (el bloque finally del VM
+            // dispara isLoading=false despues de que el error ya fue seteado).
+            b.scrollView.isVisible = !loading && viewModel.error.value == null
         }
 
         viewModel.albumsLoading.observe(viewLifecycleOwner) { loading ->
@@ -83,6 +85,7 @@ class ArtistDetailFragment : Fragment() {
             b.tvError.isVisible = error != null
             b.tvError.text = error
             b.btnRetry.isVisible = error != null
+            if (error != null) b.scrollView.isVisible = false
         }
     }
 

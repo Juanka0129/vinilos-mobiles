@@ -11,6 +11,7 @@ import com.tsdc.vinilos.model.Track
 import com.tsdc.vinilos.model.TrackRequest
 import com.tsdc.vinilos.network.NetworkModule
 import com.tsdc.vinilos.network.VinylsApiService
+import retrofit2.HttpException
 
 class AlbumRepository(
     private val apiProvider: () -> VinylsApiService = { NetworkModule.api },
@@ -55,6 +56,8 @@ class AlbumRepository(
             val remote = apiProvider().getAlbums()
             albumDao?.insertAll(remote.map { it.toEntity() })
             remote
+        } catch (e: HttpException) {
+            throw e
         } catch (e: Exception) {
             albumDao?.getAll()?.map { it.toAlbum() }?.takeIf { it.isNotEmpty() }
                 ?: fallbackAlbums
@@ -66,6 +69,8 @@ class AlbumRepository(
             val remote = apiProvider().getAlbum(id)
             albumDao?.insert(remote.toEntity())
             remote
+        } catch (e: HttpException) {
+            throw e
         } catch (e: Exception) {
             albumDao?.getById(id)?.toAlbum() ?: throw e
         }

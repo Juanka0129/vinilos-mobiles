@@ -11,8 +11,10 @@ object NetworkModule {
 
     private const val DEFAULT_BASE_URL = "https://backvynils-ps6d.onrender.com/"
 
-    // Cliente HTTP singleton — se crea una sola vez en toda la vida de la app
-    private val client: OkHttpClient by lazy {
+    // Cliente HTTP singleton — se crea una sola vez en toda la vida de la app.
+    // `internal` para que las pruebas instrumentadas puedan registrar un
+    // IdlingResource sobre su dispatcher (no se expone fuera del modulo).
+    internal val client: OkHttpClient by lazy {
         OkHttpClient.Builder()
             .connectTimeout(30, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)

@@ -9,6 +9,7 @@ import com.tsdc.vinilos.model.Artist
 import com.tsdc.vinilos.network.NetworkModule
 import com.tsdc.vinilos.network.VinylsApiService
 import com.tsdc.vinilos.network.mapper.toArtist
+import retrofit2.HttpException
 
 class ArtistRepository(
     private val apiProvider: () -> VinylsApiService = { NetworkModule.api },
@@ -22,6 +23,8 @@ class ArtistRepository(
             val remote = apiProvider().getArtists().map { it.toArtist() }
             artistDao?.insertAll(remote.map { it.toEntity() })
             remote
+        } catch (e: HttpException) {
+            throw e
         } catch (e: Exception) {
             artistDao?.getAll()?.map { it.toArtist() }?.takeIf { it.isNotEmpty() }
                 ?: throw e
@@ -33,6 +36,8 @@ class ArtistRepository(
             val remote = apiProvider().getArtist(id).toArtist()
             artistDao?.insert(remote.toEntity())
             remote
+        } catch (e: HttpException) {
+            throw e
         } catch (e: Exception) {
             artistDao?.getById(id)?.toArtist() ?: throw e
         }

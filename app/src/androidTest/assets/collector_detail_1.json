@@ -1,0 +1,20 @@
+{
+  "id": 1,
+  "name": "Coleccionista Prueba 1",
+  "telephone": "3001234567",
+  "email": "coleccionista1@test.com",
+  "collectorAlbums": [
+    {
+      "id": 1,
+      "name": "Album de Prueba 1",
+      "cover": "https://example.com/cover1.jpg",
+      "releaseDate": "2023-01-15",
+      "genre": "Rock",
+      "recordLabel": "Sony Music",
+      "description": "Este es un album de prueba",
+      "tracks": [],
+      "performers": []
+    }
+  ],
+  "favoritePerformers": []
+}
