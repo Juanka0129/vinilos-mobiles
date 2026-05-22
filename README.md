@@ -16,7 +16,7 @@ Aplicacion movil nativa Android para la plataforma Vinilos, desarrollada en Kotl
 - Documentacion markdown en repo: `wiki/`
 - Board: `https://github.com/GRUPO-ANDROID-JGDS-MISW-4203/vinilos-mobiles/projects`
 - Backend de referencia: `https://github.com/TheSoftwareDesignLab/BackVynils`
-- Base URL backend esperada: `https://backvynils-q6yc.onrender.com/`
+- Base URL backend esperada: `https://backvynils-ps6d.onrender.com/`
 
 ## Stack
 
@@ -42,7 +42,7 @@ Aplicacion movil nativa Android para la plataforma Vinilos, desarrollada en Kotl
 2. Abrir el proyecto en Android Studio (version compatible con AGP 8.2.2).
 3. Verificar JDK del proyecto en Android Studio (Java 8 para compilacion del modulo app).
 4. Sincronizar Gradle.
-5. Verificar conectividad a backend (`https://backvynils-q6yc.onrender.com/`).
+5. Verificar conectividad a backend (`https://backvynils-ps6d.onrender.com/`).
 6. Ejecutar en emulador o dispositivo Android 5.0+ (`minSdk 21`).
 
 ## Comandos utiles

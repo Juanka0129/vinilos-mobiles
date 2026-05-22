@@ -17,7 +17,7 @@ class AlbumAdapter(
         fun bind(album: Album) {
             b.txtName.text = album.name
             b.txtArtistYear.text =
-                "${album.performers.firstOrNull()?.name ?: "Desconocido"} · ${album.releaseDate.take(4)}"
+                "${album.performers?.firstOrNull()?.name ?: "Desconocido"} · ${album.releaseDate?.take(4) ?: "????"}"
             b.txtGenre.text = album.genre
 
             Glide.with(b.imgAlbum.context)
