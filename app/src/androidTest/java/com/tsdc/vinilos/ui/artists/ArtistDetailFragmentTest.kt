@@ -14,6 +14,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.tsdc.vinilos.MainActivity
 import com.tsdc.vinilos.R
 import com.tsdc.vinilos.util.MockServerRule
+import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -26,9 +27,43 @@ class ArtistDetailFragmentTest {
     @get:Rule
     val mockServerRule = MockServerRule()
 
+    private var scenario: ActivityScenario<MainActivity>? = null
+
+    @After
+    fun tearDown() {
+        scenario?.close()
+        scenario = null
+    }
+
+    /**
+     * Navega a la pestana de Artistas. Reintenta el click si el primer
+     * toque no alcanza a cambiar de fragmento (flakiness del bottom nav).
+     */
+    private fun openArtistsTab() {
+        sleep(SETTLE_MS)
+        repeat(4) {
+            onView(withId(R.id.artistsFragment)).perform(click())
+            sleep(NAV_MS)
+            val onScreen = runCatching {
+                onView(withId(R.id.tvArtistsTitle)).check(matches(isDisplayed()))
+            }.isSuccess
+            if (onScreen) return
+        }
+    }
+
+    /**
+     * Abre el detalle del primer artista del listado.
+     */
+    private fun openFirstArtistDetail() {
+        openArtistsTab()
+        onView(withId(R.id.rvArtists)).check(matches(isDisplayed()))
+        onView(withId(R.id.rvArtists))
+            .perform(RecyclerViewActions.actionOnItemAtPosition<ArtistAdapter.VH>(0, click()))
+        sleep(NAV_MS)
+    }
+
     /**
      * HU04 - Navegar desde el listado de artistas al detalle muestra la pantalla de detalle.
-     * Flujo: albums (carga inicial) -> artistas -> click artista -> detalle artista
      */
     @Test
     fun hu04_navegacionDesdeListado_muestraDetalleArtista() {
@@ -36,16 +71,10 @@ class ArtistDetailFragmentTest {
         mockServerRule.enqueueFromFile(context, "albums.json")
         mockServerRule.enqueueFromFile(context, "artists.json")
         mockServerRule.enqueueFromFile(context, "artist_detail_1.json")
-        mockServerRule.enqueueFromFile(context, "albums.json")
 
-        ActivityScenario.launch(MainActivity::class.java)
+        scenario = ActivityScenario.launch(MainActivity::class.java)
 
-        onView(withId(R.id.artistsFragment)).perform(click())
-        sleep(500)
-        onView(withId(R.id.rvArtists))
-            .perform(RecyclerViewActions.actionOnItemAtPosition<ArtistAdapter.VH>(0, click()))
-        sleep(800)
-
+        openFirstArtistDetail()
         onView(withId(R.id.tvArtistName)).check(matches(isDisplayed()))
     }
 
@@ -58,16 +87,10 @@ class ArtistDetailFragmentTest {
         mockServerRule.enqueueFromFile(context, "albums.json")
         mockServerRule.enqueueFromFile(context, "artists.json")
         mockServerRule.enqueueFromFile(context, "artist_detail_1.json")
-        mockServerRule.enqueueFromFile(context, "albums.json")
 
-        ActivityScenario.launch(MainActivity::class.java)
+        scenario = ActivityScenario.launch(MainActivity::class.java)
 
-        onView(withId(R.id.artistsFragment)).perform(click())
-        sleep(500)
-        onView(withId(R.id.rvArtists))
-            .perform(RecyclerViewActions.actionOnItemAtPosition<ArtistAdapter.VH>(0, click()))
-        sleep(800)
-
+        openFirstArtistDetail()
         onView(withId(R.id.tvArtistName)).check(matches(isDisplayed()))
         onView(withText("Artista Prueba 1")).check(matches(isDisplayed()))
         onView(withId(R.id.tvArtistBio)).check(matches(isDisplayed()))
@@ -82,17 +105,28 @@ class ArtistDetailFragmentTest {
         mockServerRule.enqueueFromFile(context, "albums.json")
         mockServerRule.enqueueFromFile(context, "artists.json")
         mockServerRule.enqueueFromFile(context, "artist_detail_1.json")
-        mockServerRule.enqueueFromFile(context, "albums.json")
 
-        ActivityScenario.launch(MainActivity::class.java)
+        scenario = ActivityScenario.launch(MainActivity::class.java)
 
-        onView(withId(R.id.artistsFragment)).perform(click())
-        sleep(500)
-        onView(withId(R.id.rvArtists))
-            .perform(RecyclerViewActions.actionOnItemAtPosition<ArtistAdapter.VH>(0, click()))
-        sleep(800)
-
+        openFirstArtistDetail()
         onView(withId(R.id.rvAlbums)).check(matches(isDisplayed()))
+        onView(withText("Album de Prueba 1")).check(matches(isDisplayed()))
+    }
+
+    /**
+     * HU04 - El detalle muestra la imagen del artista.
+     */
+    @Test
+    fun hu04_detalleArtista_muestraImagenDelArtista() {
+        val context = InstrumentationRegistry.getInstrumentation().context
+        mockServerRule.enqueueFromFile(context, "albums.json")
+        mockServerRule.enqueueFromFile(context, "artists.json")
+        mockServerRule.enqueueFromFile(context, "artist_detail_1.json")
+
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+
+        openFirstArtistDetail()
+        onView(withId(R.id.imgArtist)).check(matches(isDisplayed()))
     }
 
     /**
@@ -105,21 +139,15 @@ class ArtistDetailFragmentTest {
         mockServerRule.enqueueFromFile(context, "artists.json")
         mockServerRule.enqueue("{\"error\":\"not-found\"}", 500)
 
-        ActivityScenario.launch(MainActivity::class.java)
+        scenario = ActivityScenario.launch(MainActivity::class.java)
 
-        onView(withId(R.id.artistsFragment)).perform(click())
-        sleep(500)
-        onView(withId(R.id.rvArtists))
-            .perform(RecyclerViewActions.actionOnItemAtPosition<ArtistAdapter.VH>(0, click()))
-        sleep(800)
-
+        openFirstArtistDetail()
         onView(withId(R.id.tvError)).check(matches(isDisplayed()))
         onView(withId(R.id.btnRetry)).check(matches(isDisplayed()))
     }
 
     /**
-     * HU04 - Durante la carga, se muestra el indicador de progreso
-     * y al finalizar se muestra el contenido.
+     * HU04 - El detalle carga el contenido aun con respuesta retrasada.
      */
     @Test
     fun hu04_detalleArtista_muestraLoadingYLuegoContenido() {
@@ -131,16 +159,17 @@ class ArtistDetailFragmentTest {
         mockServerRule.enqueueFromFile(context, "albums.json")
         mockServerRule.enqueueFromFile(context, "artists.json")
         mockServerRule.enqueueDelayed(delayedDetail, 1500)
-        mockServerRule.enqueueFromFile(context, "albums.json")
 
-        ActivityScenario.launch(MainActivity::class.java)
+        scenario = ActivityScenario.launch(MainActivity::class.java)
 
-        onView(withId(R.id.artistsFragment)).perform(click())
-        sleep(500)
-        onView(withId(R.id.rvArtists))
-            .perform(RecyclerViewActions.actionOnItemAtPosition<ArtistAdapter.VH>(0, click()))
-        sleep(2200)
-
+        openFirstArtistDetail()
         onView(withId(R.id.tvArtistName)).check(matches(isDisplayed()))
+    }
+
+    companion object {
+        // La espera de red la maneja el IdlingResource de OkHttp
+        // (ver MockServerRule); estos sleeps cubren el despacho de peticiones.
+        private const val SETTLE_MS = 1000L
+        private const val NAV_MS = 1000L
     }
 }

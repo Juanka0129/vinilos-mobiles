@@ -7,5 +7,5 @@ data class ArtistDto(
     val description: String?,
     val birthDate: String?,
     val creationDate: String?,
-    val albums: List<com.tsdc.vinilos.model.Album> = emptyList()
+    val albums: List<com.tsdc.vinilos.model.Album>? = null
 )

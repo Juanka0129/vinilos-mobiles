@@ -3,5 +3,18 @@
   "name": "Artista Prueba 1",
   "image": "https://example.com/artist1.jpg",
   "description": "Descripcion del artista 1",
-  "birthDate": "1985-05-10"
+  "birthDate": "1985-05-10",
+  "albums": [
+    {
+      "id": 1,
+      "name": "Album de Prueba 1",
+      "cover": "https://example.com/cover1.jpg",
+      "releaseDate": "2023-01-15",
+      "genre": "Rock",
+      "recordLabel": "Sony Music",
+      "description": "Este es un album de prueba",
+      "tracks": [],
+      "performers": []
+    }
+  ]
 }

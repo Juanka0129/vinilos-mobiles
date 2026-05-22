@@ -1,12 +1,17 @@
 package com.tsdc.vinilos.util
 
 import android.content.Context
+import androidx.test.espresso.IdlingRegistry
+import androidx.test.espresso.IdlingResource
+import com.jakewharton.espresso.OkHttp3IdlingResource
 import com.tsdc.vinilos.network.NetworkModule
 import com.tsdc.vinilos.network.VinylsApiService
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.Dispatcher
+import okhttp3.mockwebserver.RecordedRequest
 import org.junit.rules.TestWatcher
 import org.junit.runner.Description
 import retrofit2.Retrofit
@@ -22,6 +27,10 @@ class MockServerRule : TestWatcher() {
         private set
 
     private var _baseUrl: String = ""
+
+    // IdlingResource que mantiene a Espresso esperando mientras OkHttp tenga
+    // llamadas en curso. Elimina la dependencia de sleeps para la red.
+    private var idlingResource: IdlingResource? = null
 
     override fun starting(description: Description) {
         super.starting(description)
@@ -44,10 +53,19 @@ class MockServerRule : TestWatcher() {
             .build().create(VinylsApiService::class.java)
 
         NetworkModule.setBaseUrlForTesting(_baseUrl)
+
+        // Espresso esperara automaticamente a que terminen las llamadas HTTP
+        // del cliente de la app antes de ejecutar cada accion/asercion.
+        OkHttp3IdlingResource.create("okhttp", NetworkModule.client).also {
+            idlingResource = it
+            IdlingRegistry.getInstance().register(it)
+        }
     }
 
     override fun finished(description: Description) {
         super.finished(description)
+        idlingResource?.let { IdlingRegistry.getInstance().unregister(it) }
+        idlingResource = null
         NetworkModule.resetBaseUrl()
         server.shutdown()
     }
@@ -79,5 +97,35 @@ class MockServerRule : TestWatcher() {
                 .setBodyDelay(delayMs, TimeUnit.MILLISECONDS)
                 .addHeader("Content-Type", "application/json")
         )
+    }
+
+    /**
+     * Configura un dispatcher basado en rutas URL en lugar de una cola FIFO.
+     * Util cuando multiples corrutinas hacen peticiones concurrentes y el orden
+     * de llegada al servidor no esta garantizado (ej. CollectorViewModel.init).
+     *
+     * @param routes Mapa de patron Regex → cuerpo JSON de respuesta (codigo 200).
+     * @param fallbackStatusCode Codigo devuelto si ninguna ruta coincide.
+     */
+    fun useRouteDispatcher(
+        routes: Map<Regex, String>,
+        fallbackStatusCode: Int = 404
+    ) {
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                val path = request.path ?: ""
+                for ((pattern, body) in routes) {
+                    if (pattern.containsMatchIn(path)) {
+                        return MockResponse()
+                            .setResponseCode(200)
+                            .setBody(body)
+                            .addHeader("Content-Type", "application/json")
+                    }
+                }
+                return MockResponse()
+                    .setResponseCode(fallbackStatusCode)
+                    .setBody("{}")
+            }
+        }
     }
 }

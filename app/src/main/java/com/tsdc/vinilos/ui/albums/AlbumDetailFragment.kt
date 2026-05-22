@@ -77,14 +77,15 @@ class AlbumDetailFragment : Fragment(), RoleAware {
                 .into(b.ivAlbumCover)
         }
 
-        viewModel.isLoading.observe(viewLifecycleOwner) {
-            b.progressBar.isVisible = it
+        viewModel.isLoading.observe(viewLifecycleOwner) { loading ->
+            b.progressBar.isVisible = loading
         }
 
         viewModel.error.observe(viewLifecycleOwner) { error ->
             b.tvError.isVisible = error != null
             b.tvError.text = error
             b.btnRetry.isVisible = error != null
+            b.scrollView.isVisible = error == null
         }
     }
 
