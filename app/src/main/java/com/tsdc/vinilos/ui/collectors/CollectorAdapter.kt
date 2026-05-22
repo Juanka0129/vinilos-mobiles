@@ -11,6 +11,27 @@ class CollectorAdapter(
     private val onClick: (Collector) -> Unit
 ) : ListAdapter<Collector, CollectorAdapter.VH>(DiffCallback) {
 
+    private val fullList = mutableListOf<Collector>()
+
+    fun updateData(data: List<Collector>, onCommitted: () -> Unit = {}) {
+        fullList.clear()
+        fullList.addAll(data)
+        submitList(data.toList(), onCommitted)
+    }
+
+    fun filter(query: String, onCommitted: () -> Unit = {}) {
+        val result = if (query.isBlank()) {
+            fullList.toList()
+        } else {
+            val q = query.trim().lowercase()
+            fullList.filter { collector ->
+                collector.name.lowercase().contains(q) ||
+                    collector.email.lowercase().contains(q)
+            }
+        }
+        submitList(result, onCommitted)
+    }
+
     inner class VH(val b: ItemCollectorBinding) : RecyclerView.ViewHolder(b.root) {
         fun bind(collector: Collector) {
 

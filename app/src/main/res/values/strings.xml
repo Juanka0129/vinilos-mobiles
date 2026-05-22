@@ -22,4 +22,7 @@
     <string name="artist_loading">Cargando informacion del artista...</string>
     <string name="artist_error">Error cargando informacion del artista</string>
     <string name="artist_detail_image">Imagen de perfil del artista</string>
+    <string name="nav_collectors">Coleccionistas</string>
+    <string name="collectors_search_hint">Buscar por nombre o email...</string>
+    <string name="collectors_empty">No hay coleccionistas disponibles.</string>
 </resources>
