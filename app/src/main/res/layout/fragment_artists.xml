@@ -50,7 +50,7 @@
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="18dp"
-            android:paddingVertical="14dp">
+            android:paddingVertical="10dp">
 
             <ImageView
                 android:layout_width="20dp"
@@ -59,12 +59,19 @@
                 android:src="@android:drawable/ic_menu_search"
                 app:tint="@color/text_secondary"/>
 
-            <TextView
-                android:layout_width="wrap_content"
+            <EditText
+                android:id="@+id/etArtistsSearch"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
                 android:layout_marginStart="12dp"
-                android:text="@string/artists_search_hint"
-                android:textColor="@color/text_secondary"
+                android:background="@null"
+                android:hint="@string/artists_search_hint"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:maxLines="1"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_secondary"
                 android:textSize="16sp"/>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>

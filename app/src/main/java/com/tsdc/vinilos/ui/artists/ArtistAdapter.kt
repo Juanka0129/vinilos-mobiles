@@ -13,6 +13,7 @@ class ArtistAdapter(
     private val onClick: (Artist) -> Unit
 ) : RecyclerView.Adapter<ArtistAdapter.VH>() {
 
+    private val allItems = mutableListOf<Artist>()
     private val items = mutableListOf<Artist>()
 
     inner class VH(private val b: ItemArtistBinding) : RecyclerView.ViewHolder(b.root) {
@@ -50,8 +51,24 @@ class ArtistAdapter(
     }
 
     fun submitList(data: List<Artist>) {
+        allItems.clear()
+        allItems.addAll(data)
         items.clear()
         items.addAll(data)
+        notifyDataSetChanged()
+    }
+
+    fun filter(query: String) {
+        items.clear()
+        if (query.isBlank()) {
+            items.addAll(allItems)
+        } else {
+            val q = query.trim().lowercase()
+            items.addAll(allItems.filter { artist ->
+                artist.name.lowercase().contains(q) ||
+                    artist.description.lowercase().contains(q)
+            })
+        }
         notifyDataSetChanged()
     }
 
