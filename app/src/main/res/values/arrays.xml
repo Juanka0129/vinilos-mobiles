@@ -5,5 +5,8 @@
         <item>Salsa</item>
         <item>Rock</item>
         <item>Folk</item>
+        <item>Pop</item>
+        <item>Metal</item>
+        <item>Rap</item>
     </string-array>
 </resources>
