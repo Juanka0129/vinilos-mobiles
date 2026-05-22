@@ -1,6 +1,8 @@
 package com.tsdc.vinilos.ui.artists
 
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -30,6 +32,7 @@ class ArtistsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         setupRecyclerView()
         setupRetry()
+        setupSearch()
         observeViewModel()
         viewModel.refresh()
     }
@@ -48,12 +51,23 @@ class ArtistsFragment : Fragment() {
         b.btnRetryArtists.setOnClickListener { viewModel.refresh() }
     }
 
+    private fun setupSearch() {
+        b.etArtistsSearch.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                adapter.filter(s?.toString().orEmpty())
+                renderEmptyState()
+                b.rvArtists.isVisible = adapter.itemCount > 0
+            }
+            override fun afterTextChanged(e: Editable?) = Unit
+        })
+    }
+
     private fun observeViewModel() {
         viewModel.artists.observe(viewLifecycleOwner) { artists ->
             adapter.submitList(artists)
             renderEmptyState()
             b.rvArtists.isVisible = artists.isNotEmpty()
-            b.tvArtistsFooter.isVisible = artists.isNotEmpty()
         }
         viewModel.isLoading.observe(viewLifecycleOwner) { loading ->
             b.progressBarArtists.isVisible = loading && adapter.itemCount == 0
@@ -64,9 +78,6 @@ class ArtistsFragment : Fragment() {
             b.tvArtistsError.isVisible = hasError
             b.tvArtistsError.text = error
             b.btnRetryArtists.isVisible = hasError
-            if (hasError) {
-                b.tvArtistsFooter.isVisible = false
-            }
             renderEmptyState()
         }
     }

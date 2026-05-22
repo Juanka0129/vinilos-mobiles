@@ -70,22 +70,28 @@
                 android:inputType="text"/>
         </com.google.android.material.textfield.TextInputLayout>
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilLabel"
+        <TextView
+            android:id="@+id/tvLabelSpinnerLabel"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:hint="Sello discográfico *"
+            android:text="Sello discográfico *"
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tilDate">
+            app:layout_constraintTop_toBottomOf="@id/tilDate"/>
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etLabel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="text"/>
-        </com.google.android.material.textfield.TextInputLayout>
+        <Spinner
+            android:id="@+id/spinnerLabel"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginTop="4dp"
+            android:entries="@array/record_labels"
+            android:paddingHorizontal="4dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvLabelSpinnerLabel"/>
 
         <TextView
             android:id="@+id/tvGenreLabel"
@@ -97,7 +103,7 @@
             android:textSize="12sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tilLabel"/>
+            app:layout_constraintTop_toBottomOf="@id/spinnerLabel"/>
 
         <Spinner
             android:id="@+id/spinnerGenre"

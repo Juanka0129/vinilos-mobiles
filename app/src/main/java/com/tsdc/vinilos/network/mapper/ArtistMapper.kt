@@ -18,6 +18,7 @@ fun ArtistDto.toArtist(): Artist {
         image = image.orEmpty(),
         description = description.orEmpty(),
         date = resolvedDate.take(10),
-        dateType = resolvedDateType
+        dateType = resolvedDateType,
+        albums = albums
     )
 }

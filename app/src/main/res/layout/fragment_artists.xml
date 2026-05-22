@@ -7,32 +7,17 @@
     android:background="@color/background">
 
     <TextView
-        android:id="@+id/tvArtistsExploreLabel"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="24dp"
-        android:layout_marginTop="24dp"
-        android:fontFamily="sans-serif-medium"
-        android:letterSpacing="0.12"
-        android:text="@string/artists_explore_catalog"
-        android:textAllCaps="true"
-        android:textColor="@color/blue_primary"
-        android:textSize="12sp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"/>
-
-    <TextView
         android:id="@+id/tvArtistsTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="24dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="24dp"
         android:text="@string/nav_artists"
         android:textColor="@color/text_primary"
         android:textSize="22sp"
         android:textStyle="bold"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvArtistsExploreLabel"/>
+        app:layout_constraintTop_toTopOf="parent"/>
 
     <View
         android:id="@+id/viewArtistsAccent"
@@ -65,7 +50,7 @@
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="18dp"
-            android:paddingVertical="14dp">
+            android:paddingVertical="10dp">
 
             <ImageView
                 android:layout_width="20dp"
@@ -74,12 +59,19 @@
                 android:src="@android:drawable/ic_menu_search"
                 app:tint="@color/text_secondary"/>
 
-            <TextView
-                android:layout_width="wrap_content"
+            <EditText
+                android:id="@+id/etArtistsSearch"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
                 android:layout_marginStart="12dp"
-                android:text="@string/artists_search_hint"
-                android:textColor="@color/text_secondary"
+                android:background="@null"
+                android:hint="@string/artists_search_hint"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:maxLines="1"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_secondary"
                 android:textSize="16sp"/>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
@@ -93,26 +85,11 @@
         android:paddingTop="16dp"
         android:paddingBottom="12dp"
         android:visibility="gone"
-        app:layout_constraintBottom_toTopOf="@id/tvArtistsFooter"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/cardArtistsSearch"/>
 
-    <TextView
-        android:id="@+id/tvArtistsFooter"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="24dp"
-        android:layout_marginBottom="24dp"
-        android:gravity="center"
-        android:text="@string/artists_collection_footer"
-        android:textColor="@color/text_secondary"
-        android:textSize="14sp"
-        android:textStyle="italic"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"/>
 
     <ProgressBar
         android:id="@+id/progressBarArtists"

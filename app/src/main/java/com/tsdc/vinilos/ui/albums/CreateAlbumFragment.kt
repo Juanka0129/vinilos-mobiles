@@ -37,7 +37,7 @@ class CreateAlbumFragment : Fragment() {
         val name = b.etName.text.toString().trim()
         val cover = b.etCover.text.toString().trim()
         val date = b.etDate.text.toString().trim()
-        val label = b.etLabel.text.toString().trim()
+        val label = b.spinnerLabel.selectedItem.toString()
         val genre = b.spinnerGenre.selectedItem.toString()
         val desc = b.etDescription.text.toString().trim()
 
@@ -56,21 +56,23 @@ class CreateAlbumFragment : Fragment() {
             return
         }
 
-        if (label.isEmpty()) {
-            b.tilLabel.error = "El sello es obligatorio"
+        if (!date.matches(Regex("\\d{4}-\\d{2}-\\d{2}"))) {
+            b.tilDate.error = "Formato inválido. Usa AAAA-MM-DD (ej. 1984-01-01)"
             return
         }
 
         b.tilName.error = null
         b.tilCover.error = null
         b.tilDate.error = null
-        b.tilLabel.error = null
+
+        // La API espera ISO 8601 completo: "YYYY-MM-DDTHH:mm:ss.sssZ"
+        val isoDate = "${date}T00:00:00.000Z"
 
         viewModel.createAlbum(
             AlbumRequest(
                 name,
                 cover,
-                date,
+                isoDate,
                 genre,
                 label,
                 desc
