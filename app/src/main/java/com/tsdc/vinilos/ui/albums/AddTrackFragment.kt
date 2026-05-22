@@ -57,7 +57,6 @@ class AddTrackFragment : Fragment() {
 
         val name = b.etTrackName.text.toString().trim()
         val duration = b.etDuration.text.toString().trim()
-        val videoUrl = b.etVideoUrl.text.toString().trim()
 
         if (name.isEmpty()) {
             b.tilTrackName.error = "El nombre es obligatorio"
@@ -79,7 +78,7 @@ class AddTrackFragment : Fragment() {
 
         viewModel.addTrack(
             args.albumId,
-            TrackRequest(name, duration, videoUrl)
+            TrackRequest(name, duration)
         )
     }
 
