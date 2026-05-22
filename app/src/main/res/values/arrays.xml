@@ -5,8 +5,6 @@
         <item>Salsa</item>
         <item>Rock</item>
         <item>Folk</item>
-        <item>Country</item>
-        <item>Vallenato</item>
     </string-array>
     <string-array name="record_labels">
         <item>Sony Music</item>
@@ -14,6 +12,5 @@
         <item>Discos Fuentes</item>
         <item>Elektra</item>
         <item>Fania Records</item>
-        <item>EGREM</item>
     </string-array>
 </resources>
