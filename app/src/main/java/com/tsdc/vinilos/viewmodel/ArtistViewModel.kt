@@ -59,7 +59,10 @@ class ArtistViewModel(
             _isLoading.value = true
             _error.value = null
             try {
-                _artist.value = repository.getArtist(id)
+                val artist = repository.getArtist(id)
+                _artist.value = artist
+                // Usar albums que vienen directamente en la respuesta del artista
+                _artistAlbums.value = artist.albums
             } catch (e: SocketTimeoutException) {
                 _error.value = "Servidor iniciando, intenta nuevamente"
             } catch (e: UnknownHostException) {

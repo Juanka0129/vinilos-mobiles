@@ -63,8 +63,6 @@ class ArtistDetailFragment : Fragment() {
                 .error(R.color.navy)
                 .centerCrop()
                 .into(b.imgArtist)
-
-            viewModel.fetchArtistAlbums(artist.name)
         }
 
         viewModel.artistAlbums.observe(viewLifecycleOwner) { albums ->
