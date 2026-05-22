@@ -37,7 +37,7 @@ class CreateAlbumFragment : Fragment() {
         val name = b.etName.text.toString().trim()
         val cover = b.etCover.text.toString().trim()
         val date = b.etDate.text.toString().trim()
-        val label = b.etLabel.text.toString().trim()
+        val label = b.spinnerLabel.selectedItem.toString()
         val genre = b.spinnerGenre.selectedItem.toString()
         val desc = b.etDescription.text.toString().trim()
 
@@ -61,15 +61,9 @@ class CreateAlbumFragment : Fragment() {
             return
         }
 
-        if (label.isEmpty()) {
-            b.tilLabel.error = "El sello es obligatorio"
-            return
-        }
-
         b.tilName.error = null
         b.tilCover.error = null
         b.tilDate.error = null
-        b.tilLabel.error = null
 
         // La API espera ISO 8601 completo: "YYYY-MM-DDTHH:mm:ss.sssZ"
         val isoDate = "${date}T00:00:00.000Z"
