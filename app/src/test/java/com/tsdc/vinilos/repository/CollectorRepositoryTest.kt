@@ -36,7 +36,8 @@ class CollectorRepositoryTest {
         repository.getCollectors()
         repository.getCollectors()
 
-        assertEquals("Debe llamar a la API solo una vez", 1, callCount)
+        // Room reemplaza la cache en memoria: el API se llama en cada invocacion
+        assertEquals("Debe llamar a la API en cada invocacion (Room es el cache persistente)", 2, callCount)
     }
 
     @Test
@@ -59,10 +60,14 @@ class CollectorRepositoryTest {
     // ── getCollector (detalle) ─────────────────────────────────────────────
 
     @Test
-    fun getCollector_whenInCache_returnsCachedCollector() = runTest {
-        val repository = CollectorRepository { FakeVinylsApiService(collectors = fakeCollectors()) }
+    fun getCollector_returnsCollectorFromApi() = runTest {
+        // Con Room, ya no hay cache en memoria; getCollector llama al API directamente
+        val repository = CollectorRepository {
+            FakeVinylsApiService(
+                collectorById = Collector(1, "Coleccionista 1", "3001111111", "col1@test.com")
+            )
+        }
 
-        repository.getCollectors()
         val result = repository.getCollector(1)
 
         assertEquals(1, result.id)
@@ -115,6 +120,12 @@ class CollectorRepositoryTest {
             throw UnsupportedOperationException()
 
         override suspend fun getArtist(id: Int): ArtistDto =
+            throw UnsupportedOperationException()
+
+        override suspend fun createAlbum(album: com.tsdc.vinilos.model.AlbumRequest): Album =
+            throw UnsupportedOperationException()
+
+        override suspend fun addTrack(albumId: Int, track: com.tsdc.vinilos.model.TrackRequest): com.tsdc.vinilos.model.Track =
             throw UnsupportedOperationException()
 
         override suspend fun getCollectors(): List<Collector> {

@@ -55,7 +55,8 @@ class ArtistRepositoryTest {
         repository.getArtists()
         repository.getArtists()
 
-        assertEquals("Debe llamar a la API solo una vez", 1, callCount)
+        // Room reemplaza la cache en memoria: el API se llama en cada invocacion
+        assertEquals("Debe llamar a la API en cada invocacion (Room es el cache persistente)", 2, callCount)
     }
 
     @Test
@@ -112,7 +113,8 @@ class ArtistRepositoryTest {
         repository.getArtist(1)
         repository.getArtist(1)
 
-        assertEquals("Debe llamar a la API solo una vez para el mismo id", 1, callCount)
+        // Room reemplaza la cache en memoria: el API se llama en cada invocacion
+        assertEquals("Debe llamar a la API en cada invocacion (Room es el cache persistente)", 2, callCount)
     }
 
     // ── getAlbumsByArtist ──────────────────────────────────────────────────
@@ -204,6 +206,12 @@ class ArtistRepositoryTest {
             onGetArtist()
             return artistById ?: throw IllegalStateException("No artist configured for id=$id")
         }
+
+        override suspend fun createAlbum(album: com.tsdc.vinilos.model.AlbumRequest): Album =
+            throw UnsupportedOperationException()
+
+        override suspend fun addTrack(albumId: Int, track: com.tsdc.vinilos.model.TrackRequest): com.tsdc.vinilos.model.Track =
+            throw UnsupportedOperationException()
 
         override suspend fun getCollectors(): List<Collector> =
             throw UnsupportedOperationException()

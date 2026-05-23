@@ -13,6 +13,8 @@ class CollectorRepository(
     private val apiProvider: () -> VinylsApiService = { NetworkModule.api },
     private val collectorDao: CollectorDao? = VinylsDatabase.getOrNull()?.collectorDao()
 ) {
+    /** Constructor secundario para tests: acepta solo el apiProvider, dao = null */
+    constructor(apiProvider: () -> VinylsApiService) : this(apiProvider, null)
 
     suspend fun getCollectors(): List<Collector> {
         return try {

@@ -135,8 +135,8 @@ class CollectorViewModelTest {
             }
         )
 
-        viewModel.fetchCollectors()
-        advanceUntilIdle()
+        // No llamar fetchCollectors() explicitamente — init ya lo llama
+        advanceUntilIdle()  // procesa el fetchCollectors() del init
         viewModel.refresh()
         advanceUntilIdle()
 
@@ -166,6 +166,12 @@ class CollectorViewModelTest {
             throw UnsupportedOperationException()
 
         override suspend fun getArtist(id: Int): ArtistDto =
+            throw UnsupportedOperationException()
+
+        override suspend fun createAlbum(album: com.tsdc.vinilos.model.AlbumRequest): Album =
+            throw UnsupportedOperationException()
+
+        override suspend fun addTrack(albumId: Int, track: com.tsdc.vinilos.model.TrackRequest): com.tsdc.vinilos.model.Track =
             throw UnsupportedOperationException()
 
         override suspend fun getCollectors(): List<Collector> {

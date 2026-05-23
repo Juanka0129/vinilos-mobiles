@@ -15,6 +15,8 @@ class ArtistRepository(
     private val apiProvider: () -> VinylsApiService = { NetworkModule.api },
     private val artistDao: ArtistDao? = VinylsDatabase.getOrNull()?.artistDao()
 ) {
+    /** Constructor secundario para tests: acepta solo el apiProvider, dao = null */
+    constructor(apiProvider: () -> VinylsApiService) : this(apiProvider, null)
 
     private var cachedAlbums: List<Album>? = null
 
