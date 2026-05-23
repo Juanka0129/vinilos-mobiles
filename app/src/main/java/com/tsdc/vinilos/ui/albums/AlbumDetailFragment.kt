@@ -67,6 +67,10 @@ class AlbumDetailFragment : Fragment(), RoleAware {
             b.chipGenre.text = album.genre
             b.tvDescription.text = album.description
 
+            // Descripcion accesible dinamica para la portada del album
+            b.ivAlbumCover.contentDescription =
+                getString(R.string.album_cover_desc, album.name)
+
             trackAdapter.submitList(album.tracks)
 
             Glide.with(this)

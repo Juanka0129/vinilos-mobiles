@@ -101,3 +101,5 @@ Thumbs.db
 .cursor/
 .claude/
 local.properties
+# Local working screenshots (subidas al wiki repo)
+accessibility_screenshots/

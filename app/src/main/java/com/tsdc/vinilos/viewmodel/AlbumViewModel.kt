@@ -12,9 +12,9 @@ import kotlinx.coroutines.launch
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 
-class AlbumViewModel : ViewModel() {
-
-    private val repository = AlbumRepository()
+class AlbumViewModel(
+    private val repository: AlbumRepository = AlbumRepository()
+) : ViewModel() {
 
     private val _albums = MutableLiveData<List<Album>>()
     val albums: LiveData<List<Album>> get() = _albums

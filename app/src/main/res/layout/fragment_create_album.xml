@@ -78,6 +78,7 @@
             android:text="Sello discográfico *"
             android:textColor="@color/text_secondary"
             android:textSize="12sp"
+            android:labelFor="@id/spinnerLabel"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tilDate"/>
@@ -89,6 +90,7 @@
             android:layout_marginTop="4dp"
             android:entries="@array/record_labels"
             android:paddingHorizontal="4dp"
+            android:contentDescription="@string/spinner_record_label_desc"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tvLabelSpinnerLabel"/>
@@ -101,6 +103,7 @@
             android:text="Género *"
             android:textColor="@color/text_secondary"
             android:textSize="12sp"
+            android:labelFor="@id/spinnerGenre"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/spinnerLabel"/>
@@ -112,6 +115,7 @@
             android:layout_marginTop="4dp"
             android:entries="@array/genres"
             android:paddingHorizontal="4dp"
+            android:contentDescription="@string/spinner_genre_desc"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tvGenreLabel"/>

@@ -25,4 +25,18 @@
     <string name="nav_collectors">Coleccionistas</string>
     <string name="collectors_search_hint">Buscar por nombre o email...</string>
     <string name="collectors_empty">No hay coleccionistas disponibles.</string>
+
+    <!-- Accesibilidad: descripciones de contenido dinámicas -->
+    <string name="album_cover_desc">Portada del álbum %1$s</string>
+    <string name="album_card_desc">Álbum %1$s, %2$s, %3$s</string>
+    <string name="loading_desc">Cargando, por favor espera</string>
+    <string name="albums_list_desc">Catálogo de álbumes</string>
+    <string name="artists_list_desc">Catálogo de artistas</string>
+    <string name="collectors_list_desc">Lista de coleccionistas</string>
+    <string name="spinner_record_label_desc">Sello discográfico, campo obligatorio</string>
+    <string name="spinner_genre_desc">Género musical, campo obligatorio</string>
+    <string name="fab_add_album_desc">Crear nuevo álbum</string>
+    <string name="fab_add_track_desc">Agregar track al álbum</string>
+    <string name="current_tracks_section_desc">Tracks actuales del álbum</string>
+    <string name="collector_avatar_desc">Avatar del coleccionista %1$s</string>
 </resources>

@@ -13,6 +13,8 @@ class CollectorRepository(
     private val collectorDao: CollectorDao? = VinylsDatabase.getOrNull()?.collectorDao(),
     private val apiProvider: () -> VinylsApiService = { NetworkModule.api }
 ) {
+    /** Constructor secundario para tests: acepta solo el apiProvider, dao = null */
+    constructor(apiProvider: () -> VinylsApiService) : this(apiProvider, null)
 
     private var cachedCollectors: List<Collector>? = null
     private val cachedCollectorDetails = mutableMapOf<Int, Collector>()
