@@ -1,5 +1,8 @@
 package com.tsdc.vinilos.repository
 
+import com.tsdc.vinilos.database.AlbumDao
+import com.tsdc.vinilos.database.AlbumEntity
+import com.tsdc.vinilos.database.toEntity
 import com.tsdc.vinilos.model.Album
 import com.tsdc.vinilos.model.AlbumRequest
 import com.tsdc.vinilos.model.Collector
@@ -9,10 +12,13 @@ import com.tsdc.vinilos.model.TrackRequest
 import com.tsdc.vinilos.network.VinylsApiService
 import com.tsdc.vinilos.network.dto.ArtistDto
 import kotlinx.coroutines.test.runTest
+import okhttp3.ResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import retrofit2.HttpException
+import retrofit2.Response
 
 class AlbumRepositoryTest {
 
@@ -61,6 +67,20 @@ class AlbumRepositoryTest {
         assertEquals("Debe llamar a la API en cada invocacion; Room es quien cachea", 2, callCount)
     }
 
+    @Test
+    fun getAlbums_whenHttpException_rethrows() = runTest {
+        val httpError = HttpException(Response.error<Any>(500, ResponseBody.create(null, "")))
+        val repository = AlbumRepository(
+            apiProvider = { FakeVinylsApiService(error = httpError) },
+            albumDao = null
+        )
+
+        var thrown: HttpException? = null
+        try { repository.getAlbums() } catch (e: HttpException) { thrown = e }
+
+        assertNotNull("getAlbums debe re-lanzar HttpException sin pasar por fallback", thrown)
+    }
+
     // ── getAlbum (detalle) ────────────────────────────────────────────────
 
     @Test
@@ -92,6 +112,20 @@ class AlbumRepositoryTest {
         }
 
         assertNotNull("Debe propagar la excepcion cuando no hay red ni cache Room", thrown)
+    }
+
+    @Test
+    fun getAlbum_whenHttpException_rethrows() = runTest {
+        val httpError = HttpException(Response.error<Any>(404, ResponseBody.create(null, "")))
+        val repository = AlbumRepository(
+            apiProvider = { FakeVinylsApiService(error = httpError) },
+            albumDao = null
+        )
+
+        var thrown: HttpException? = null
+        try { repository.getAlbum(1) } catch (e: HttpException) { thrown = e }
+
+        assertNotNull("getAlbum debe re-lanzar HttpException sin pasar por fallback Room", thrown)
     }
 
     // ── createAlbum ───────────────────────────────────────────────────────
@@ -165,6 +199,68 @@ class AlbumRepositoryTest {
         assertNotNull("addTrack debe propagar la excepcion de red", thrown)
     }
 
+    // ── tests con FakeAlbumDao (cubre ramas DAO) ──────────────────────────
+
+    @Test
+    fun getAlbums_whenApiSucceeds_insertsIntoDao() = runTest {
+        val dao = FakeAlbumDao()
+        val repository = AlbumRepository(
+            apiProvider = { FakeVinylsApiService(albums = fakeAlbums()) },
+            albumDao = dao
+        )
+
+        val result = repository.getAlbums()
+
+        assertEquals(2, result.size)
+        assertEquals(2, dao.entities.size)
+    }
+
+    @Test
+    fun getAlbums_whenApiFails_returnsRoomFallback() = runTest {
+        val dao = FakeAlbumDao()
+        fakeAlbums().forEach { dao.entities.add(it.toEntity()) }
+        val repository = AlbumRepository(
+            apiProvider = { FakeVinylsApiService(error = RuntimeException("sin red")) },
+            albumDao = dao
+        )
+
+        val result = repository.getAlbums()
+
+        assertEquals(2, result.size)
+        assertEquals("Buscando America", result.first().name)
+    }
+
+    @Test
+    fun getAlbum_whenApiSucceeds_insertsIntoDao() = runTest {
+        val dao = FakeAlbumDao()
+        val expected = fakeAlbums().first()
+        val repository = AlbumRepository(
+            apiProvider = { FakeVinylsApiService(albumById = expected) },
+            albumDao = dao
+        )
+
+        val result = repository.getAlbum(1)
+
+        assertEquals(expected.id, result.id)
+        assertEquals(1, dao.entities.size)
+    }
+
+    @Test
+    fun getAlbum_whenApiFails_returnsRoomFallback() = runTest {
+        val dao = FakeAlbumDao()
+        val album = fakeAlbums().first()
+        dao.entities.add(album.toEntity())
+        val repository = AlbumRepository(
+            apiProvider = { FakeVinylsApiService(error = RuntimeException("sin red")) },
+            albumDao = dao
+        )
+
+        val result = repository.getAlbum(1)
+
+        assertEquals(album.id, result.id)
+        assertEquals(album.name, result.name)
+    }
+
     // ── Helpers ───────────────────────────────────────────────────────────
 
     private fun fakeAlbums() = listOf(
@@ -179,6 +275,15 @@ class AlbumRepositoryTest {
             performers = listOf(Performer(2, "Queen")), tracks = emptyList()
         )
     )
+
+    private class FakeAlbumDao : AlbumDao {
+        val entities = mutableListOf<AlbumEntity>()
+        override suspend fun getAll(): List<AlbumEntity> = entities.toList()
+        override suspend fun getById(id: Int): AlbumEntity? = entities.find { it.id == id }
+        override suspend fun insertAll(albums: List<AlbumEntity>) { entities.addAll(albums) }
+        override suspend fun insert(album: AlbumEntity) { entities.add(album) }
+        override suspend fun deleteAll() { entities.clear() }
+    }
 
     private class FakeVinylsApiService(
         private val albums: List<Album> = emptyList(),

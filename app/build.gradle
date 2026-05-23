@@ -3,6 +3,7 @@ plugins {
     id 'org.jetbrains.kotlin.android'
     id 'androidx.navigation.safeargs.kotlin'
     id 'kotlin-kapt'
+    id 'jacoco'
 }
 
 android {
@@ -29,6 +30,59 @@ android {
     }
 
     kotlinOptions { jvmTarget = '1.8' }
+}
+
+jacoco { toolVersion = "0.8.11" }
+
+tasks.withType(Test).configureEach {
+    jacoco.includeNoLocationClasses = true
+    jacoco.excludes = ['jdk.internal.*']
+}
+
+sonarqube {
+    properties {
+        property "sonar.coverage.jacoco.xmlReportPaths",
+                 "${buildDir}/reports/jacoco/jacocoTestReport/jacocoTestReport.xml"
+        // Excluir capas que no se cubren con unit tests
+        property "sonar.coverage.exclusions", [
+            "**/ui/**",
+            "**/view/**",
+            "**/adapter/**",
+            "**/network/**",
+            "**/database/**",
+            "**/model/**",
+            "**/*Activity*",
+            "**/*Fragment*",
+            "**/*Adapter*",
+            "**/*Binding*",
+            "**/*Application*",
+            "**/*App*",
+            "**/UserRole*",
+            "**/R.class",
+            "**/BuildConfig*"
+        ].join(",")
+    }
+}
+
+task jacocoTestReport(type: JacocoReport, dependsOn: ['testDebugUnitTest']) {
+    reports {
+        xml.required = true
+        html.required = true
+    }
+    def fileFilter = [
+        '**/R.class', '**/R$*.class', '**/BuildConfig.*', '**/Manifest*.*',
+        '**/*Test*.*', 'android/**/*.*', '**/databinding/**', '**/generated/**'
+    ]
+    def debugTree = fileTree(
+        dir: "${buildDir}/tmp/kotlin-classes/debug",
+        excludes: fileFilter
+    )
+    sourceDirectories.setFrom(files(["${project.projectDir}/src/main/java"]))
+    classDirectories.setFrom(files([debugTree]))
+    executionData.setFrom(fileTree(dir: project.buildDir, includes: [
+        'jacoco/testDebugUnitTest.exec',
+        'outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec'
+    ]))
 }
 
 dependencies {

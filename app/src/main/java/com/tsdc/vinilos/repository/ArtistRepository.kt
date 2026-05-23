@@ -16,7 +16,7 @@ class ArtistRepository(
     private val apiProvider: () -> VinylsApiService = { NetworkModule.api }
 ) {
     /** Constructor secundario para tests: acepta solo el apiProvider, dao = null */
-    constructor(apiProvider: () -> VinylsApiService) : this(apiProvider, null)
+    constructor(apiProvider: () -> VinylsApiService) : this(null, apiProvider)
 
     private var cachedArtists: List<Artist>? = null
     private val cachedArtistDetails = mutableMapOf<Int, Artist>()
