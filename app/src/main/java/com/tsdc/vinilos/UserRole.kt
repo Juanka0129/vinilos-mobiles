@@ -16,7 +16,11 @@ object RoleManager {
     fun getRole(context: Context): UserRole {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val name  = prefs.getString(KEY_ROLE, UserRole.VISITANTE.name)
-        return try { UserRole.valueOf(name!!) } catch (e: Exception) { UserRole.VISITANTE }
+        return try {
+            UserRole.valueOf(name ?: UserRole.VISITANTE.name)
+        } catch (e: Exception) {
+            UserRole.VISITANTE
+        }
     }
 
     fun setRole(context: Context, role: UserRole) {

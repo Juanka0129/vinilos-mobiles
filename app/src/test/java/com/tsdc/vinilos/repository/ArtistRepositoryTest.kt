@@ -1,9 +1,12 @@
 package com.tsdc.vinilos.repository
 
 import com.tsdc.vinilos.model.Album
+import com.tsdc.vinilos.model.AlbumRequest
 import com.tsdc.vinilos.model.ArtistDateType
 import com.tsdc.vinilos.model.Collector
 import com.tsdc.vinilos.model.Performer
+import com.tsdc.vinilos.model.Track
+import com.tsdc.vinilos.model.TrackRequest
 import com.tsdc.vinilos.network.VinylsApiService
 import com.tsdc.vinilos.network.dto.ArtistDto
 import kotlinx.coroutines.test.runTest
@@ -193,6 +196,12 @@ class ArtistRepositoryTest {
         }
 
         override suspend fun getAlbum(id: Int): Album =
+            throw UnsupportedOperationException()
+
+        override suspend fun createAlbum(album: AlbumRequest): Album =
+            throw UnsupportedOperationException()
+
+        override suspend fun addTrack(albumId: Int, track: TrackRequest): Track =
             throw UnsupportedOperationException()
 
         override suspend fun getArtists(): List<ArtistDto> {

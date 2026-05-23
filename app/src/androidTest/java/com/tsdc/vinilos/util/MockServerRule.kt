@@ -94,7 +94,7 @@ class MockServerRule : TestWatcher() {
             MockResponse()
                 .setResponseCode(statusCode)
                 .setBody(jsonResponse)
-                .setBodyDelay(delayMs, TimeUnit.MILLISECONDS)
+                .setHeadersDelay(delayMs, TimeUnit.MILLISECONDS)
                 .addHeader("Content-Type", "application/json")
         )
     }

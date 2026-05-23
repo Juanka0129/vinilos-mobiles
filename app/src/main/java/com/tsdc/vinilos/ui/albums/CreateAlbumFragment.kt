@@ -1,7 +1,9 @@
 package com.tsdc.vinilos.ui.albums
 
 import android.os.Bundle
-import android.view.*
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import android.widget.Toast
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -33,6 +35,7 @@ class CreateAlbumFragment : Fragment() {
     }
 
     private fun validateAndSubmit() {
+        clearValidationErrors()
 
         val name = b.etName.text.toString().trim()
         val cover = b.etCover.text.toString().trim()
@@ -42,28 +45,32 @@ class CreateAlbumFragment : Fragment() {
         val desc = b.etDescription.text.toString().trim()
 
         if (name.isEmpty()) {
-            b.tilName.error = "El nombre es obligatorio"
+            val message = "El nombre es obligatorio"
+            b.tilName.error = message
+            showFormError(message)
             return
         }
 
         if (cover.isEmpty()) {
-            b.tilCover.error = "La URL de portada es obligatoria"
+            val message = "La URL de portada es obligatoria"
+            b.tilCover.error = message
+            showFormError(message)
             return
         }
 
         if (date.isEmpty()) {
-            b.tilDate.error = "La fecha es obligatoria"
+            val message = "La fecha es obligatoria"
+            b.tilDate.error = message
+            showFormError(message)
             return
         }
 
         if (!date.matches(Regex("\\d{4}-\\d{2}-\\d{2}"))) {
-            b.tilDate.error = "Formato inválido. Usa AAAA-MM-DD (ej. 1984-01-01)"
+            val message = "Formato inválido. Usa AAAA-MM-DD (ej. 1984-01-01)"
+            b.tilDate.error = message
+            showFormError(message)
             return
         }
-
-        b.tilName.error = null
-        b.tilCover.error = null
-        b.tilDate.error = null
 
         // La API espera ISO 8601 completo: "YYYY-MM-DDTHH:mm:ss.sssZ"
         val isoDate = "${date}T00:00:00.000Z"
@@ -95,10 +102,25 @@ class CreateAlbumFragment : Fragment() {
         }
 
         viewModel.error.observe(viewLifecycleOwner) { error ->
-            error?.let {
-                Toast.makeText(requireContext(), it, Toast.LENGTH_LONG).show()
+            b.tvCreateAlbumError.isVisible = error != null
+            b.tvCreateAlbumError.text = error
+            if (error != null) {
+                Toast.makeText(requireContext(), error, Toast.LENGTH_LONG).show()
             }
         }
+    }
+
+    private fun clearValidationErrors() {
+        b.tilName.error = null
+        b.tilCover.error = null
+        b.tilDate.error = null
+        b.tvCreateAlbumError.isVisible = false
+        b.tvCreateAlbumError.text = null
+    }
+
+    private fun showFormError(message: String) {
+        b.tvCreateAlbumError.text = message
+        b.tvCreateAlbumError.isVisible = true
     }
 
     override fun onDestroyView() {

@@ -1,7 +1,9 @@
 package com.tsdc.vinilos.ui.albums
 
 import android.os.Bundle
-import android.view.*
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import android.widget.Toast
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -54,27 +56,31 @@ class AddTrackFragment : Fragment() {
     }
 
     private fun validateAndSubmit() {
+        clearValidationErrors()
 
         val name = b.etTrackName.text.toString().trim()
         val duration = b.etDuration.text.toString().trim()
 
         if (name.isEmpty()) {
-            b.tilTrackName.error = "El nombre es obligatorio"
+            val message = "El nombre es obligatorio"
+            b.tilTrackName.error = message
+            showFormError(message)
             return
         }
 
         if (duration.isEmpty()) {
-            b.tilDuration.error = "La duración es obligatoria"
+            val message = "La duración es obligatoria"
+            b.tilDuration.error = message
+            showFormError(message)
             return
         }
 
         if (!duration.matches(Regex("\\d{1,2}:\\d{2}"))) {
-            b.tilDuration.error = "Formato inválido. Usa mm:ss"
+            val message = "Formato inválido. Usa mm:ss"
+            b.tilDuration.error = message
+            showFormError(message)
             return
         }
-
-        b.tilTrackName.error = null
-        b.tilDuration.error = null
 
         viewModel.addTrack(
             args.albumId,
@@ -97,10 +103,24 @@ class AddTrackFragment : Fragment() {
         }
 
         viewModel.error.observe(viewLifecycleOwner) { error ->
-            error?.let {
-                Toast.makeText(requireContext(), it, Toast.LENGTH_LONG).show()
+            b.tvAddTrackError.isVisible = error != null
+            b.tvAddTrackError.text = error
+            if (error != null) {
+                Toast.makeText(requireContext(), error, Toast.LENGTH_LONG).show()
             }
         }
+    }
+
+    private fun clearValidationErrors() {
+        b.tilTrackName.error = null
+        b.tilDuration.error = null
+        b.tvAddTrackError.isVisible = false
+        b.tvAddTrackError.text = null
+    }
+
+    private fun showFormError(message: String) {
+        b.tvAddTrackError.text = message
+        b.tvAddTrackError.isVisible = true
     }
 
     override fun onDestroyView() {

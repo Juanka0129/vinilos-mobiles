@@ -10,36 +10,56 @@ import com.tsdc.vinilos.network.VinylsApiService
 import retrofit2.HttpException
 
 class CollectorRepository(
-    private val apiProvider: () -> VinylsApiService = { NetworkModule.api },
-    private val collectorDao: CollectorDao? = VinylsDatabase.getOrNull()?.collectorDao()
+    private val collectorDao: CollectorDao? = VinylsDatabase.getOrNull()?.collectorDao(),
+    private val apiProvider: () -> VinylsApiService = { NetworkModule.api }
 ) {
 
+    private var cachedCollectors: List<Collector>? = null
+    private val cachedCollectorDetails = mutableMapOf<Int, Collector>()
+
     suspend fun getCollectors(): List<Collector> {
+        cachedCollectors?.let { return it }
         return try {
             val remote = apiProvider().getCollectors()
             collectorDao?.insertAll(remote.map { it.toEntity() })
+            cachedCollectors = remote
             remote
         } catch (e: HttpException) {
             throw e
         } catch (e: Exception) {
-            collectorDao?.getAll()?.map { it.toCollector() }?.takeIf { it.isNotEmpty() }
-                ?: throw e
+            val local = collectorDao?.getAll()?.map { it.toCollector() }?.takeIf { it.isNotEmpty() }
+            if (local != null) {
+                cachedCollectors = local
+                local
+            } else {
+                throw e
+            }
         }
     }
 
     suspend fun getCollector(id: Int): Collector {
+        cachedCollectorDetails[id]?.let { return it }
+        cachedCollectors?.firstOrNull { it.id == id }?.let { return it }
         return try {
             val remote = apiProvider().getCollector(id)
             collectorDao?.insert(remote.toEntity())
+            cachedCollectorDetails[id] = remote
             remote
         } catch (e: HttpException) {
             throw e
         } catch (e: Exception) {
-            collectorDao?.getById(id)?.toCollector() ?: throw e
+            val local = collectorDao?.getById(id)?.toCollector()
+            if (local != null) {
+                cachedCollectorDetails[id] = local
+                local
+            } else {
+                throw e
+            }
         }
     }
 
     fun clearCache() {
-        // Room maneja la persistencia; este metodo se conserva para compatibilidad con tests
+        cachedCollectors = null
+        cachedCollectorDetails.clear()
     }
 }

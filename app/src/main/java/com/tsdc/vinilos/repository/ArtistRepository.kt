@@ -12,34 +12,52 @@ import com.tsdc.vinilos.network.mapper.toArtist
 import retrofit2.HttpException
 
 class ArtistRepository(
-    private val apiProvider: () -> VinylsApiService = { NetworkModule.api },
-    private val artistDao: ArtistDao? = VinylsDatabase.getOrNull()?.artistDao()
+    private val artistDao: ArtistDao? = VinylsDatabase.getOrNull()?.artistDao(),
+    private val apiProvider: () -> VinylsApiService = { NetworkModule.api }
 ) {
 
+    private var cachedArtists: List<Artist>? = null
+    private val cachedArtistDetails = mutableMapOf<Int, Artist>()
     private var cachedAlbums: List<Album>? = null
 
     suspend fun getArtists(): List<Artist> {
+        cachedArtists?.let { return it }
         return try {
             val remote = apiProvider().getArtists().map { it.toArtist() }
             artistDao?.insertAll(remote.map { it.toEntity() })
+            cachedArtists = remote
             remote
         } catch (e: HttpException) {
             throw e
         } catch (e: Exception) {
-            artistDao?.getAll()?.map { it.toArtist() }?.takeIf { it.isNotEmpty() }
-                ?: throw e
+            val local = artistDao?.getAll()?.map { it.toArtist() }?.takeIf { it.isNotEmpty() }
+            if (local != null) {
+                cachedArtists = local
+                local
+            } else {
+                throw e
+            }
         }
     }
 
     suspend fun getArtist(id: Int): Artist {
+        cachedArtistDetails[id]?.let { return it }
+        cachedArtists?.firstOrNull { it.id == id }?.let { return it }
         return try {
             val remote = apiProvider().getArtist(id).toArtist()
             artistDao?.insert(remote.toEntity())
+            cachedArtistDetails[id] = remote
             remote
         } catch (e: HttpException) {
             throw e
         } catch (e: Exception) {
-            artistDao?.getById(id)?.toArtist() ?: throw e
+            val local = artistDao?.getById(id)?.toArtist()
+            if (local != null) {
+                cachedArtistDetails[id] = local
+                local
+            } else {
+                throw e
+            }
         }
     }
 
@@ -52,6 +70,8 @@ class ArtistRepository(
     }
 
     fun clearCache() {
+        cachedArtists = null
+        cachedArtistDetails.clear()
         cachedAlbums = null
     }
 }

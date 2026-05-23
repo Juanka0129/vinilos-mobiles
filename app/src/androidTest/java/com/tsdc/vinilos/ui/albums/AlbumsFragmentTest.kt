@@ -13,6 +13,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.tsdc.vinilos.MainActivity
 import com.tsdc.vinilos.R
 import com.tsdc.vinilos.util.MockServerRule
+import com.tsdc.vinilos.util.awaitDisplayed
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
@@ -47,7 +48,7 @@ class AlbumsFragmentTest {
         scenario = ActivityScenario.launch(MainActivity::class.java)
         sleep(SETTLE_MS)
 
-        onView(withId(R.id.rvAlbums)).check(matches(isDisplayed()))
+        awaitDisplayed(R.id.rvAlbums, attempts = 15)
     }
 
     /**
@@ -82,7 +83,7 @@ class AlbumsFragmentTest {
         scenario = ActivityScenario.launch(MainActivity::class.java)
         sleep(SETTLE_MS)
 
-        onView(withId(R.id.rvAlbums)).check(matches(isDisplayed()))
+        awaitDisplayed(R.id.rvAlbums, attempts = 15)
     }
 
     /**

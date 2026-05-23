@@ -60,6 +60,7 @@ captures/
 *.apk
 *.aab
 *.ap_
+!wiki/artifacts/**/*.apk
 
 # ── NDK / CMake 
 .externalNativeBuild/

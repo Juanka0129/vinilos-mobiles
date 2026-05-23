@@ -23,6 +23,7 @@ import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.hamcrest.Matchers.containsString
 import java.lang.Thread.sleep
 
 @RunWith(AndroidJUnit4ClassRunner::class)
@@ -50,7 +51,10 @@ class AddTrackFragmentTest {
      * ambos llaman a GET /albums/1 casi simultaneamente y el orden FIFO
      * no esta garantizado.
      */
-    private fun openAddTrackForm() {
+    private fun openAddTrackForm(
+        trackStatusCode: Int = 201,
+        trackResponse: String = """{"id":2,"name":"Nuevo Track","duration":"3:30"}"""
+    ) {
         val targetCtx = InstrumentationRegistry.getInstrumentation().targetContext
         val testCtx = InstrumentationRegistry.getInstrumentation().context
         RoleManager.setRole(targetCtx, UserRole.COLECCIONISTA)
@@ -60,7 +64,7 @@ class AddTrackFragmentTest {
 
         mockServerRule.useRouteDispatcherWithStatus(
             mapOf(
-                Regex("^/albums/\\d+/tracks") to Pair(201, """{"id":2,"name":"Nuevo Track","duration":"3:30"}"""),
+                Regex("^/albums/\\d+/tracks") to Pair(trackStatusCode, trackResponse),
                 Regex("^/albums/\\d+$") to Pair(200, detailJson),
                 Regex("^/albums$") to Pair(200, albumsJson)
             )
@@ -114,7 +118,9 @@ class AddTrackFragmentTest {
 
         onView(withId(R.id.btnAdd)).perform(click())
 
-        onView(withText("El nombre es obligatorio")).check(matches(isDisplayed()))
+        onView(withId(R.id.tvAddTrackError))
+            .check(matches(isDisplayed()))
+            .check(matches(withText("El nombre es obligatorio")))
     }
 
     /**
@@ -127,7 +133,9 @@ class AddTrackFragmentTest {
         onView(withId(R.id.etTrackName)).perform(typeText("Nuevo Track"), closeSoftKeyboard())
         onView(withId(R.id.btnAdd)).perform(click())
 
-        onView(withText("La duración es obligatoria")).check(matches(isDisplayed()))
+        onView(withId(R.id.tvAddTrackError))
+            .check(matches(isDisplayed()))
+            .check(matches(withText("La duración es obligatoria")))
     }
 
     /**
@@ -141,7 +149,9 @@ class AddTrackFragmentTest {
         onView(withId(R.id.etDuration)).perform(typeText("3.30"), closeSoftKeyboard())
         onView(withId(R.id.btnAdd)).perform(click())
 
-        onView(withText("Formato inválido. Usa mm:ss")).check(matches(isDisplayed()))
+        onView(withId(R.id.tvAddTrackError))
+            .check(matches(isDisplayed()))
+            .check(matches(withText("Formato inválido. Usa mm:ss")))
     }
 
     /**
@@ -156,6 +166,26 @@ class AddTrackFragmentTest {
         onView(withId(R.id.etDuration)).perform(typeText("3:30"), closeSoftKeyboard())
         onView(withId(R.id.btnAdd)).perform(click())
         awaitDisplayed(R.id.tvAlbumTitle)
+    }
+
+    /**
+     * HU08 - Si el backend rechaza el track, el formulario permanece visible
+     * y muestra un error persistente en pantalla.
+     */
+    @Test
+    fun hu08_agregarTrack_muestraErrorCuandoServidorFalla() {
+        openAddTrackForm(
+            trackStatusCode = 500,
+            trackResponse = """{"error":"server"}"""
+        )
+
+        onView(withId(R.id.etTrackName)).perform(typeText("Nuevo Track"), closeSoftKeyboard())
+        onView(withId(R.id.etDuration)).perform(typeText("3:30"), closeSoftKeyboard())
+        onView(withId(R.id.btnAdd)).perform(click())
+
+        awaitDisplayed(R.id.tvAddTrackError)
+        onView(withId(R.id.tvAddTrackError))
+            .check(matches(withText(containsString("Error al agregar track"))))
     }
 
     /**
