@@ -23,6 +23,7 @@ import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.hamcrest.Matchers.containsString
 import java.lang.Thread.sleep
 
 @RunWith(AndroidJUnit4ClassRunner::class)
@@ -90,7 +91,9 @@ class CreateAlbumFragmentTest {
 
         onView(withId(R.id.btnSave)).perform(scrollTo(), click())
 
-        onView(withText("El nombre es obligatorio")).check(matches(isDisplayed()))
+        onView(withId(R.id.tvCreateAlbumError))
+            .check(matches(isDisplayed()))
+            .check(matches(withText("El nombre es obligatorio")))
     }
 
     /**
@@ -103,7 +106,9 @@ class CreateAlbumFragmentTest {
         onView(withId(R.id.etName)).perform(typeText("Mi Album"), closeSoftKeyboard())
         onView(withId(R.id.btnSave)).perform(scrollTo(), click())
 
-        onView(withText("La URL de portada es obligatoria")).check(matches(isDisplayed()))
+        onView(withId(R.id.tvCreateAlbumError))
+            .check(matches(isDisplayed()))
+            .check(matches(withText("La URL de portada es obligatoria")))
     }
 
     /**
@@ -117,7 +122,9 @@ class CreateAlbumFragmentTest {
         onView(withId(R.id.etCover)).perform(typeText("https://example.com/cover.jpg"), closeSoftKeyboard())
         onView(withId(R.id.btnSave)).perform(scrollTo(), click())
 
-        onView(withText("La fecha es obligatoria")).check(matches(isDisplayed()))
+        onView(withId(R.id.tvCreateAlbumError))
+            .check(matches(isDisplayed()))
+            .check(matches(withText("La fecha es obligatoria")))
     }
 
     /**
@@ -132,7 +139,9 @@ class CreateAlbumFragmentTest {
         onView(withId(R.id.etDate)).perform(typeText("15-01-2023"), closeSoftKeyboard())
         onView(withId(R.id.btnSave)).perform(scrollTo(), click())
 
-        onView(withText("Formato inválido. Usa AAAA-MM-DD (ej. 1984-01-01)")).check(matches(isDisplayed()))
+        onView(withId(R.id.tvCreateAlbumError))
+            .check(matches(isDisplayed()))
+            .check(matches(withText("Formato inválido. Usa AAAA-MM-DD (ej. 1984-01-01)")))
     }
 
     /**
@@ -164,6 +173,25 @@ class CreateAlbumFragmentTest {
         onView(withId(R.id.etDate)).perform(typeText("2023-01-15"), closeSoftKeyboard())
         onView(withId(R.id.btnSave)).perform(scrollTo(), click())
         awaitDisplayed(R.id.rvAlbums)
+    }
+
+    /**
+     * HU07 - Si el backend rechaza la creacion, el formulario conserva la pantalla
+     * y muestra un error persistente para accesibilidad y recuperacion.
+     */
+    @Test
+    fun hu07_crearAlbum_muestraErrorCuandoServidorFalla() {
+        openCreateAlbumForm()
+        mockServerRule.enqueue("""{"error":"server"}""", 500)
+
+        onView(withId(R.id.etName)).perform(typeText("Mi Album"), closeSoftKeyboard())
+        onView(withId(R.id.etCover)).perform(typeText("https://example.com/cover.jpg"), closeSoftKeyboard())
+        onView(withId(R.id.etDate)).perform(typeText("2023-01-15"), closeSoftKeyboard())
+        onView(withId(R.id.btnSave)).perform(scrollTo(), click())
+
+        awaitDisplayed(R.id.tvCreateAlbumError)
+        onView(withId(R.id.tvCreateAlbumError))
+            .check(matches(withText(containsString("Error al crear"))))
     }
 
     /**

@@ -2,8 +2,11 @@ package com.tsdc.vinilos.viewmodel
 
 import androidx.arch.core.executor.testing.InstantTaskExecutorRule
 import com.tsdc.vinilos.model.Album
+import com.tsdc.vinilos.model.AlbumRequest
 import com.tsdc.vinilos.model.Collector
 import com.tsdc.vinilos.model.Performer
+import com.tsdc.vinilos.model.Track
+import com.tsdc.vinilos.model.TrackRequest
 import com.tsdc.vinilos.network.VinylsApiService
 import com.tsdc.vinilos.network.dto.ArtistDto
 import com.tsdc.vinilos.repository.ArtistRepository
@@ -192,6 +195,12 @@ class ArtistViewModelTest {
         }
 
         override suspend fun getAlbum(id: Int): Album =
+            throw UnsupportedOperationException()
+
+        override suspend fun createAlbum(album: AlbumRequest): Album =
+            throw UnsupportedOperationException()
+
+        override suspend fun addTrack(albumId: Int, track: TrackRequest): Track =
             throw UnsupportedOperationException()
 
         override suspend fun getArtists(): List<ArtistDto> {

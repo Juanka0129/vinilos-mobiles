@@ -3,6 +3,7 @@ package com.tsdc.vinilos.ui.artists
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.contrib.RecyclerViewActions
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
@@ -109,7 +110,7 @@ class ArtistDetailFragmentTest {
         scenario = ActivityScenario.launch(MainActivity::class.java)
 
         openFirstArtistDetail()
-        onView(withId(R.id.rvAlbums)).check(matches(isDisplayed()))
+        onView(withId(R.id.rvAlbums)).perform(scrollTo()).check(matches(isDisplayed()))
         onView(withText("Album de Prueba 1")).check(matches(isDisplayed()))
     }
 
