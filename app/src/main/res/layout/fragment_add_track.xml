@@ -29,6 +29,7 @@
             android:textSize="11sp"
             android:textAllCaps="true"
             android:letterSpacing="0.08"
+            android:importantForAccessibility="no"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"/>
@@ -44,6 +45,7 @@
             android:text="Sin tracks aún"
             android:textColor="@color/text_secondary"
             android:textSize="13sp"
+            android:contentDescription="@string/current_tracks_section_desc"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/labelCurrentTracks"/>
