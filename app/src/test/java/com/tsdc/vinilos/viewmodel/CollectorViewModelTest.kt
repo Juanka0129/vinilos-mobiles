@@ -177,12 +177,6 @@ class CollectorViewModelTest {
         override suspend fun getArtist(id: Int): ArtistDto =
             throw UnsupportedOperationException()
 
-        override suspend fun createAlbum(album: com.tsdc.vinilos.model.AlbumRequest): Album =
-            throw UnsupportedOperationException()
-
-        override suspend fun addTrack(albumId: Int, track: com.tsdc.vinilos.model.TrackRequest): com.tsdc.vinilos.model.Track =
-            throw UnsupportedOperationException()
-
         override suspend fun getCollectors(): List<Collector> {
             error?.let { throw it }
             onGetCollectors()

@@ -213,12 +213,6 @@ class ArtistViewModelTest {
             return artistById ?: throw IllegalStateException("No artist for id=$id")
         }
 
-        override suspend fun createAlbum(album: com.tsdc.vinilos.model.AlbumRequest): Album =
-            throw UnsupportedOperationException()
-
-        override suspend fun addTrack(albumId: Int, track: com.tsdc.vinilos.model.TrackRequest): com.tsdc.vinilos.model.Track =
-            throw UnsupportedOperationException()
-
         override suspend fun getCollectors(): List<Collector> =
             throw UnsupportedOperationException()
 

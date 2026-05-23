@@ -1,5 +1,8 @@
 package com.tsdc.vinilos.repository
 
+import com.tsdc.vinilos.database.ArtistDao
+import com.tsdc.vinilos.database.ArtistEntity
+import com.tsdc.vinilos.database.toEntity
 import com.tsdc.vinilos.model.Album
 import com.tsdc.vinilos.model.AlbumRequest
 import com.tsdc.vinilos.model.ArtistDateType
@@ -10,9 +13,13 @@ import com.tsdc.vinilos.model.TrackRequest
 import com.tsdc.vinilos.network.VinylsApiService
 import com.tsdc.vinilos.network.dto.ArtistDto
 import kotlinx.coroutines.test.runTest
+import okhttp3.ResponseBody
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import retrofit2.HttpException
+import retrofit2.Response
 
 class ArtistRepositoryTest {
 
@@ -58,8 +65,8 @@ class ArtistRepositoryTest {
         repository.getArtists()
         repository.getArtists()
 
-        // Room reemplaza la cache en memoria: el API se llama en cada invocacion
-        assertEquals("Debe llamar a la API en cada invocacion (Room es el cache persistente)", 2, callCount)
+        // La segunda llamada usa la cache en memoria — el API solo se invoca una vez
+        assertEquals("La segunda llamada debe usar cache, el API solo se llama una vez", 1, callCount)
     }
 
     @Test
@@ -77,6 +84,17 @@ class ArtistRepositoryTest {
         repository.getArtists()
 
         assertEquals("Debe llamar a la API dos veces tras limpiar cache", 2, callCount)
+    }
+
+    @Test
+    fun getArtists_whenHttpException_rethrows() = runTest {
+        val httpError = HttpException(Response.error<Any>(500, ResponseBody.create(null, "")))
+        val repository = ArtistRepository { FakeVinylsApiService(error = httpError) }
+
+        var thrown: HttpException? = null
+        try { repository.getArtists() } catch (e: HttpException) { thrown = e }
+
+        assertNotNull("getArtists debe re-lanzar HttpException", thrown)
     }
 
     // ── getArtist (detalle) ────────────────────────────────────────────────
@@ -116,8 +134,19 @@ class ArtistRepositoryTest {
         repository.getArtist(1)
         repository.getArtist(1)
 
-        // Room reemplaza la cache en memoria: el API se llama en cada invocacion
-        assertEquals("Debe llamar a la API en cada invocacion (Room es el cache persistente)", 2, callCount)
+        // La segunda llamada usa la cache en memoria — el API solo se invoca una vez
+        assertEquals("La segunda llamada debe usar cache, el API solo se llama una vez", 1, callCount)
+    }
+
+    @Test
+    fun getArtist_whenHttpException_rethrows() = runTest {
+        val httpError = HttpException(Response.error<Any>(404, ResponseBody.create(null, "")))
+        val repository = ArtistRepository { FakeVinylsApiService(error = httpError) }
+
+        var thrown: HttpException? = null
+        try { repository.getArtist(1) } catch (e: HttpException) { thrown = e }
+
+        assertNotNull("getArtist debe re-lanzar HttpException", thrown)
     }
 
     // ── getAlbumsByArtist ──────────────────────────────────────────────────
@@ -169,6 +198,71 @@ class ArtistRepositoryTest {
         assertTrue(result.isEmpty())
     }
 
+    // ── tests con FakeArtistDao (cubre ramas DAO) ─────────────────────────
+
+    @Test
+    fun getArtists_whenApiSucceeds_insertsIntoDao() = runTest {
+        val dao = FakeArtistDao()
+        val repository = ArtistRepository(
+            apiProvider = {
+                FakeVinylsApiService(
+                    artists = listOf(ArtistDto(1, "Queen", null, null, null, "1970-01-01"))
+                )
+            },
+            artistDao = dao
+        )
+
+        val result = repository.getArtists()
+
+        assertEquals(1, result.size)
+        assertEquals(1, dao.entities.size)
+    }
+
+    @Test
+    fun getArtist_whenApiSucceeds_insertsIntoDao() = runTest {
+        val dao = FakeArtistDao()
+        val artistDto = ArtistDto(5, "Ruben Blades", null, "Cantautor", "1948-07-16", null)
+        val repository = ArtistRepository(
+            apiProvider = { FakeVinylsApiService(artistById = artistDto) },
+            artistDao = dao
+        )
+
+        val result = repository.getArtist(5)
+
+        assertEquals(5, result.id)
+        assertEquals(1, dao.entities.size)
+    }
+
+    @Test
+    fun getArtists_whenApiFails_returnsRoomFallback() = runTest {
+        val dao = FakeArtistDao()
+        dao.entities.add(ArtistEntity(1, "Queen", "", "", "1970-01-01", "CREATION"))
+        val repository = ArtistRepository(
+            apiProvider = { FakeVinylsApiService(error = RuntimeException("sin red")) },
+            artistDao = dao
+        )
+
+        val result = repository.getArtists()
+
+        assertEquals(1, result.size)
+        assertEquals("Queen", result.first().name)
+    }
+
+    @Test
+    fun getArtist_whenApiFails_returnsRoomFallback() = runTest {
+        val dao = FakeArtistDao()
+        dao.entities.add(ArtistEntity(1, "Queen", "", "", "1970-01-01", "CREATION"))
+        val repository = ArtistRepository(
+            apiProvider = { FakeVinylsApiService(error = RuntimeException("sin red")) },
+            artistDao = dao
+        )
+
+        val result = repository.getArtist(1)
+
+        assertEquals(1, result.id)
+        assertEquals("Queen", result.name)
+    }
+
     // ── Helpers ────────────────────────────────────────────────────────────
 
     private fun albumWith(id: Int, performer: String) = Album(
@@ -183,10 +277,20 @@ class ArtistRepositoryTest {
         tracks = emptyList()
     )
 
+    private class FakeArtistDao : ArtistDao {
+        val entities = mutableListOf<ArtistEntity>()
+        override suspend fun getAll(): List<ArtistEntity> = entities.toList()
+        override suspend fun getById(id: Int): ArtistEntity? = entities.find { it.id == id }
+        override suspend fun insertAll(artists: List<ArtistEntity>) { entities.addAll(artists) }
+        override suspend fun insert(artist: ArtistEntity) { entities.add(artist) }
+        override suspend fun deleteAll() { entities.clear() }
+    }
+
     private class FakeVinylsApiService(
         private val artists: List<ArtistDto> = emptyList(),
         private val artistById: ArtistDto? = null,
         private val albums: List<Album> = emptyList(),
+        private val error: Exception? = null,
         private val onGetArtists: () -> Unit = {},
         private val onGetArtist: () -> Unit = {},
         private val onGetAlbums: () -> Unit = {}
@@ -207,20 +311,16 @@ class ArtistRepositoryTest {
             throw UnsupportedOperationException()
 
         override suspend fun getArtists(): List<ArtistDto> {
+            error?.let { throw it }
             onGetArtists()
             return artists
         }
 
         override suspend fun getArtist(id: Int): ArtistDto {
+            error?.let { throw it }
             onGetArtist()
             return artistById ?: throw IllegalStateException("No artist configured for id=$id")
         }
-
-        override suspend fun createAlbum(album: com.tsdc.vinilos.model.AlbumRequest): Album =
-            throw UnsupportedOperationException()
-
-        override suspend fun addTrack(albumId: Int, track: com.tsdc.vinilos.model.TrackRequest): com.tsdc.vinilos.model.Track =
-            throw UnsupportedOperationException()
 
         override suspend fun getCollectors(): List<Collector> =
             throw UnsupportedOperationException()

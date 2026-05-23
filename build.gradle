@@ -5,3 +5,10 @@ plugins {
     id 'androidx.navigation.safeargs.kotlin' version '2.7.6'  apply false
     id "org.sonarqube" version "3.5.0.2730"
 }
+
+sonarqube {
+    properties {
+        property "sonar.projectKey", "vinilos-mobiles"
+        property "sonar.host.url",   "http://localhost:9000"
+    }
+}
