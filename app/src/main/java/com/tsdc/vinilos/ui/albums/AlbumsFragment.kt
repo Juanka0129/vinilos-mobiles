@@ -36,7 +36,15 @@ class AlbumsFragment : Fragment(), RoleAware {
         setupFab()
         observeViewModel()
         updateForRole()
-        viewModel.refresh()
+        // Solo llamar refresh si no hay datos en cache. Cuando el usuario vuelve
+        // atras desde CreateAlbumFragment o AlbumDetailFragment, onViewCreated
+        // se reinvoca pero el ViewModel ya tiene albums cargados: no es necesario
+        // hacer otra llamada de red, y hacerlo provocaria un timeout del
+        // IdlingResource de OkHttp en Espresso (el click que disparo popBackStack
+        // ya inicio loopUntilIdle antes de que el dispatcher pueda responder).
+        if (viewModel.albums.value.isNullOrEmpty()) {
+            viewModel.refresh()
+        }
     }
 
     private fun setupRecyclerView() {

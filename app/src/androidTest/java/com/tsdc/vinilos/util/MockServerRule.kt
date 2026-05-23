@@ -128,4 +128,34 @@ class MockServerRule : TestWatcher() {
             }
         }
     }
+
+    /**
+     * Igual que useRouteDispatcher pero permite especificar el codigo HTTP
+     * por ruta. Util para endpoints POST/PUT que deben responder con 201.
+     *
+     * @param routes Mapa de patron Regex → Pair(statusCode, cuerpo JSON).
+     * @param fallbackStatusCode Codigo devuelto si ninguna ruta coincide.
+     */
+    fun useRouteDispatcherWithStatus(
+        routes: Map<Regex, Pair<Int, String>>,
+        fallbackStatusCode: Int = 404
+    ) {
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                val path = request.path ?: ""
+                for ((pattern, response) in routes) {
+                    if (pattern.containsMatchIn(path)) {
+                        val (statusCode, body) = response
+                        return MockResponse()
+                            .setResponseCode(statusCode)
+                            .setBody(body)
+                            .addHeader("Content-Type", "application/json")
+                    }
+                }
+                return MockResponse()
+                    .setResponseCode(fallbackStatusCode)
+                    .setBody("{}")
+            }
+        }
+    }
 }
